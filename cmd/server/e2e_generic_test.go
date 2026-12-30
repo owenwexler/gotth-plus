@@ -42,6 +42,29 @@ func TestE2EPreloadExtension(t *testing.T) {
 	})
 }
 
+// TestE2EPreloadedPageIsReused: the browser answers a visit from the preload it has just made, instead of
+// asking the server twice. The request ID tells one answer of the server from another.
+func TestE2EPreloadedPageIsReused(t *testing.T) {
+	inEachBrowser(t, func(t *testing.T, b engine) {
+		skipIn(t, b, "not checked: whether its private contexts have an HTTP cache is unknown", webkit)
+		a := newE2EApp(t, b)
+		a.open(t, "/")
+
+		reused, err := a.Page.Evaluate(`(async () => {
+			const id = async headers => {
+				const r = await fetch('/', { headers })
+				await r.text()
+				return r.headers.get('X-Request-ID')
+			}
+			return await id({ 'HX-Preloaded': 'true' }) === await id({})
+		})()`)
+		expect(t, err)
+		if reused != true {
+			t.Error("the page was requested again after its preload")
+		}
+	})
+}
+
 // TestE2ENoThirdPartyRequests: everything (scripts, styles, fonts) is self-hosted, and nothing errors.
 func TestE2ENoThirdPartyRequests(t *testing.T) {
 	inEachBrowser(t, func(t *testing.T, b engine) {

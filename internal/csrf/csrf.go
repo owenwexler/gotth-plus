@@ -25,6 +25,10 @@ const (
 	tokenLen = 43
 )
 
+// preloadCacheControl spans the moment between resting on a link and clicking it. It is short because the
+// page may show what the visitor is about to change, or who is signed in.
+const preloadCacheControl = "private, max-age=5"
+
 type ctxKey struct{}
 
 // Token returns the CSRF token for the current request, for rendering into pages.
@@ -38,6 +42,10 @@ func Token(ctx context.Context) string {
 // Responses get Cache-Control: no-store, because a page holds one visitor's token (and perhaps their new
 // cookie): a shared cache would hand it to everybody. Wrap only the routes that need a token, so that
 // static files and health checks set no cookie and stay cacheable.
+//
+// The exception is a preload (htmx's preload extension): it is of use only if the browser may answer the
+// click that follows from its cache, so the visitor's own browser may keep it for a few seconds. A handler
+// whose page must not be kept even for that long sets Cache-Control: no-store itself.
 //
 // Set secure to true when serving over HTTPS (production).
 func Middleware(secure bool) func(http.Handler) http.Handler {
@@ -64,6 +72,10 @@ func Middleware(secure bool) func(http.Handler) http.Handler {
 					Secure:   secure,
 					SameSite: http.SameSiteLaxMode,
 				})
+			}
+
+			if r.Method == http.MethodGet && r.Header.Get("HX-Preloaded") == "true" && w.Header().Get("Set-Cookie") == "" {
+				w.Header().Set("Cache-Control", preloadCacheControl)
 			}
 
 			if !isSafe(r.Method) && !valid(token, r.Header.Get(HeaderName), r.Cookie) {

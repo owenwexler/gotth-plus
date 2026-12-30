@@ -47,7 +47,7 @@ htmx, its `preload` extension, the Alpine.js CSP build and `hx-optimistic` are *
 
 ### Preloading
 
-htmx's [preload extension](https://htmx.org/extensions/preload/) is loaded on every page (`hx-ext="optimistic, preload"` on `<body>`), but nothing uses it yet. Add `preload` to a link or an `hx-get` element to fetch its response on `mousedown`, or `preload="mouseover"` to fetch it after a short hover, so the click is answered from memory:
+htmx's [preload extension](https://htmx.org/extensions/preload/) is loaded on every page (`hx-ext="optimistic, preload"` on `<body>`), but nothing uses it yet. Add `preload` to a link or an `hx-get` element to fetch its response on `mousedown`, or `preload="mouseover"` to fetch it after a short hover, so the click is answered from the browser's cache:
 
 ```html
 <nav preload="mouseover">            <!-- applies to every link inside -->
@@ -57,7 +57,7 @@ htmx's [preload extension](https://htmx.org/extensions/preload/) is loaded on ev
 <button hx-get="/tabs/activity" hx-target="#panel" preload="mouseover">Activity</button>
 ```
 
-Good candidates are tabs, pagination and "next page" links. Only preload GETs that are cheap and change nothing: a preload is a real request (sent with an `HX-Preloaded: true` header), whether or not the user clicks.
+Good candidates are tabs, pagination and "next page" links. Only preload GETs that are cheap and change nothing: a preload is a real request (sent with an `HX-Preloaded: true` header), whether or not the user clicks. The browser may keep the answer for five seconds; every other page is sent with `Cache-Control: no-store`, so a page opened without a preload is always fresh. A route outside `web(...)` has to set its own `Cache-Control`, or its preloads are fetched twice.
 
 ### Server-side cache
 

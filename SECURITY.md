@@ -288,7 +288,8 @@ The template has none of this yet. When you add it:
   the request, an attacker could guess the token from response sizes (BREACH). Before adding such a page,
   mask the token for each response (XOR with a random pad, and send both).
 - `csrf.Middleware` sends `Cache-Control: no-store`, because a shared cache would hand one visitor's token to
-  everybody.
+  everybody. Only a preload (`HX-Preloaded: true`) may be kept, by the visitor's own browser, for five seconds
+  (`private`), or preloading would be of no use.
 
 ### Rate limiting behind a proxy
 

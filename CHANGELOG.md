@@ -53,6 +53,8 @@ built on GOTTH+, and end-to-end tests in more than one browser.
   counted per /64; static files have a limit of their own instead of none.
 - Pages send `Cache-Control: no-store`, so a shared cache cannot hand one visitor's CSRF token to another. Static
   files and `/healthz` no longer set the cookie.
+- A preloaded page (htmx's `preload` extension) may be kept by the visitor's own browser for five seconds, so the
+  click that follows needs no second request.
 - A request for a hostname that is not yours is refused, and the server stays off the network unless told otherwise.
 - The database log goes through `slog` and never holds parameter values.
 - A new SQLite file, and the `.env` that `make setup` creates, are readable by their owner only.

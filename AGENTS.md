@@ -162,7 +162,8 @@ static/               input.css, built CSS, fonts, icons
 - Use `hx-boost` for progressive enhancement of links/forms where full navigations would otherwise occur.
 - Prefetch with htmx's `preload` extension (loaded on `<body>` in this stack): `preload` or `preload="mouseover"` on links
   and `hx-get` elements whose GET is cheap and side-effect free (tabs, pagination, next pages). Use it sparingly: a
-  preload is a real request (it carries `HX-Preloaded: true`) even if the user never clicks.
+  preload is a real request (it carries `HX-Preloaded: true`) even if the user never clicks. It only helps if the
+  browser may cache the answer: `csrf.Middleware` allows a preload five seconds and every other page none.
 - Set explicit `width`/`height` on images, `loading="lazy"` below the fold, prefer SVG/AVIF/WebP.
 
 ## 8. Security
