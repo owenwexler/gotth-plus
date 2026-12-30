@@ -15,7 +15,9 @@ import (
 )
 
 const (
+	// CookieName is the cookie that holds the token.
 	CookieName = "csrf_token"
+	// HeaderName is the header a mutating request repeats the token in.
 	HeaderName = "X-CSRF-Token"
 
 	tokenBytes = 32
@@ -32,10 +34,17 @@ func Token(ctx context.Context) string {
 }
 
 // Middleware issues the token cookie when missing and verifies it on unsafe methods.
+//
+// Responses get Cache-Control: no-store, because a page holds one visitor's token (and perhaps their new
+// cookie): a shared cache would hand it to everybody. Wrap only the routes that need a token, so that
+// static files and health checks set no cookie and stay cacheable.
+//
 // Set secure to true when serving over HTTPS (production).
 func Middleware(secure bool) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "no-store")
+
 			token := ""
 			if c, err := r.Cookie(CookieName); err == nil && len(c.Value) == tokenLen {
 				token = c.Value

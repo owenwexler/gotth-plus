@@ -19,6 +19,9 @@ func issue(t *testing.T, h http.Handler) string {
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
 
+	if got := rec.Header().Get("Cache-Control"); got != "no-store" {
+		t.Errorf("Cache-Control = %q; a page with one visitor's token must not be stored", got)
+	}
 	for _, c := range rec.Result().Cookies() {
 		if c.Name == CookieName {
 			if !c.HttpOnly || c.SameSite != http.SameSiteLaxMode {
